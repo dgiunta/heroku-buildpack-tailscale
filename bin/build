@@ -1,49 +1,14 @@
 #!/bin/bash
+set -eo pipefail
 
-_ARGS=$(getopt --long no-cache: -- "$@")
-if [[ $? -ne 0 ]]; then
-  exit 1;
+if [[ $# -gt 1 || ( $# -eq 1 && "$1" != --no-cache ) ]]; then
+  echo "Usage: $0 [--no-cache]" >&2
+  exit 1
 fi
 
-CACHE=1
-
-eval set -- "$_ARGS"
-while [ : ]; do
-  case "$1" in
-    --no-cache)
-      CACHE=0
-      shift
-      ;;
-    --) shift;
-      break
-      ;;
-  esac
+for stack in 22 24 26; do
+  # A cached installation layer can't tell when the APT candidate changes.
+  if [[ -z "${TAILSCALE_VERSION:-}" ]]; then set -- --no-cache; fi
+  docker build "$@" --platform=linux/amd64 --build-arg "STACK=$stack" \
+    --build-arg TAILSCALE_VERSION --output type=local,dest=. .
 done
-
-echo $CACHE
-
-rm -rf heroku-*.tgz
-
-if [[ $CACHE -eq 0 ]]; then
-  docker build -t tailscale-buildpack:latest .
-else
-  docker build --no-cache -t tailscale-buildpack:latest .
-fi
-docker run --rm -it -d --name=tailscale-buildpack-1 tailscale-buildpack:latest
-
-for v in 22 20 18; do
-  stack="heroku-${v}"
-  mkdir -p "./$stack"
-
-  docker cp tailscale-buildpack-1:${stack}/tailscale ./${stack}/tailscale
-  docker cp tailscale-buildpack-1:${stack}/tailscaled ./${stack}/tailscaled
-
-  (
-    cd "${stack}" || return
-    tar czfv "../${stack}.tgz" "."
-  )
-
-  rm -rf "./${stack}"
-done
-
-docker stop tailscale-buildpack-1
