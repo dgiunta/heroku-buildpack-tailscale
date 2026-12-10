@@ -17,7 +17,7 @@ your app's ENV vars as `TAILSCALE_AUTHKEY`).
 Add this buildpack before your app's language buildpack, then redeploy:
 
 ```sh
-heroku buildpacks:add --index 1 https://github.com/Home-Chef-Tech/heroku-buildpack-tailscale.git --app YOUR_APP
+heroku buildpacks:add --index 1 https://github.com/dgiunta/heroku-buildpack-tailscale.git --app YOUR_APP
 ```
 
 Supported stacks are Heroku-22 (Ubuntu 22.04), Heroku-24 (Ubuntu 24.04)
@@ -28,7 +28,7 @@ and architecture. This may differ from the latest upstream release.
 Other ENV vars that can be set:
 | var name | values | description |
 |----------|--------|-----|
-| `TAILSCALE_VERSION` | (default: unset), exact APT package version | Pin the build to a version available in Tailscale's stable repository for this stack. ALeaving this unset will install the latest available version |
+| `TAILSCALE_VERSION` | (default: unset), exact APT package version | Pin the build to a version available in Tailscale's stable repository for this stack. Leave unset to install the latest available version. |
 | `DISABLE_TAILSCALE` | (default: unset), `false`, `true` | Prevents tailscale from starting on dyno boot. |
 | `TAILSCALE_PROXY_PORT` | (default: 1055), any number | If you want / need to configure the internal port that tailscale uses for the SOCKS proxy it sets up. |
 | `TAILSCALE_HOSTNAME` | (default: heroku-app), short text | Text label used to identify your heroku dynos in your tailscale dashboard |
