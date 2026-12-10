@@ -28,7 +28,7 @@ and architecture. This may differ from the latest upstream release.
 Other ENV vars that can be set:
 | var name | values | description |
 |----------|--------|-----|
-| `TAILSCALE_VERSION` | (default: unset), exact APT package version | Pin the build to a version available in Tailscale's stable repository for this stack. An unavailable pin fails the build. |
+| `TAILSCALE_VERSION` | (default: unset), exact APT package version | Pin the build to a version available in Tailscale's stable repository for this stack. ALeaving this unset will install the latest available version |
 | `DISABLE_TAILSCALE` | (default: unset), `false`, `true` | Prevents tailscale from starting on dyno boot. |
 | `TAILSCALE_PROXY_PORT` | (default: 1055), any number | If you want / need to configure the internal port that tailscale uses for the SOCKS proxy it sets up. |
 | `TAILSCALE_HOSTNAME` | (default: heroku-app), short text | Text label used to identify your heroku dynos in your tailscale dashboard |
