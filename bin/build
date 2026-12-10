@@ -6,6 +6,8 @@ if [[ $# -gt 1 || ( $# -eq 1 && "$1" != --no-cache ) ]]; then
   exit 1
 fi
 
+rm -f -- heroku-{22,24,26}.tgz
+
 for stack in 22 24 26; do
   # A cached installation layer can't tell when the APT candidate changes.
   if [[ -z "${TAILSCALE_VERSION:-}" ]]; then set -- --no-cache; fi
