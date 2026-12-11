@@ -23,7 +23,7 @@
 # - DISABLE_TAILSCALE
 #
 # Examples:
-# STACK=20 TAILSCALE_AUTHKEY=12345 DISABLE_TAILSCALE=true ./bin/test
+# STACK=24 TAILSCALE_AUTHKEY=12345 DISABLE_TAILSCALE=true ./bin/test
 # STACK=22 TAILSCALE_AUTHKEY=12345 TAILSCALE_PROXY_PORT=1011 ./bin/test
 
 function announce() {
@@ -62,19 +62,15 @@ set -eo pipefail
 
 [ -z "$TAILSCALE_AUTHKEY" ] && echo "No TAILSCALE_AUTHKEY set" && exit 1
 
-STACK=${STACK:-22}
+STACK=${STACK:-26}
+case "$STACK" in
+  22|24|26) ;;
+  *) echo "Unsupported stack: $STACK" >&2; exit 1 ;;
+esac
 APP_DIR="./tmp/app"
 ENV_DIR="./tmp/env"
 
-# get latest tailscale version if one hasn't been set explicitly
-# note that I'm changing this variable name to lower case so that the uppercase
-# version does not get overwritten. This is so that below we don't end up injecting
-# this environment variable into the build environment unless it's been set externally.
-# This is so that we can test what happens in the build environment when TAILSCALE_VERSION
-# is unset.
-tailscale_version=${TAILSCALE_VERSION:-$(./bin/tailscale_versions.sh | sort -r | head -1)}
-# set the cache dir for our current stack and tailscale version
-CACHE_DIR="./tmp/cache/heroku-$STACK/${tailscale_version:-latest}"
+CACHE_DIR="./tmp/cache/heroku-$STACK"
 
 # setup local directories that will be mounted into the container as build context
 [ "$NOCACHE" -gt 0 ] && announce "Clearing cache" && rm -rf "$CACHE_DIR"
